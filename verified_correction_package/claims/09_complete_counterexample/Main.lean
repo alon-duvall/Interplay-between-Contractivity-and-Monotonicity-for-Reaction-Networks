@@ -1,0 +1,9 @@
+import InterplayPaperLean.CorrectedPaper
+
+namespace VerifiedCorrection
+open InterplayPaperLean
+
+example : CorrectedCounterexampleClaim := correctedCounterexampleClaim
+
+#print axioms InterplayPaperLean.correctedCounterexampleClaim
+end VerifiedCorrection

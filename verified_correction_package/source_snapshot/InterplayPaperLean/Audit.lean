@@ -1,0 +1,15 @@
+import InterplayPaperLean
+
+/-! Axiom audit for the declarations corresponding to the corrected paper. -/
+
+#print axioms InterplayPaperLean.not_mainTheoremClaim
+#print axioms InterplayPaperLean.boundaryNetwork_not_weaklyContractive
+#print axioms InterplayPaperLean.stronglyMonotoneEvolution_weaklyContractiveOn
+#print axioms InterplayPaperLean.correctedCounterexampleClaim
+#print axioms InterplayPaperLean.correctedPaper_compatibilityClass_exact
+#print axioms InterplayPaperLean.correctedPaper_halfLine_mem_relativeInterior
+#print axioms InterplayPaperLean.correctedPaper_halfLine_equilibrium
+#print axioms InterplayPaperLean.correctedPaper_equilibriumFamily_injective
+#print axioms InterplayPaperLean.correctedPaper_class_trappedInBoundaryFace
+#print axioms InterplayPaperLean.correctedPaper_two_distinct_equilibria
+#print axioms InterplayPaperLean.correctedPaper_strongOrderImprovement_contracts
