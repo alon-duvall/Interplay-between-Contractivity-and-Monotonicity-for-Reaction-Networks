@@ -45,6 +45,35 @@ theorem positiveDiagonal_rescaling_preserves_vectorField {m n : ℕ}
     (A * D) *ᵥ (fun i => inverseDiagonalVector D i * rate i) = A *ᵥ rate :=
   mul_mulVec_inverseDiagonalVector A hD rate
 
+/-- Multiplying a rate vector by a positive diagonal matrix is coordinatewise
+multiplication by a strictly positive scalar. -/
+theorem inD_mulVec_apply {n : ℕ} {D : Matrix (Fin n) (Fin n) ℝ}
+    (hD : InD D) (v : Fin n → ℝ) (i : Fin n) :
+    D.mulVec v i = D i i * v i := by
+  rw [inD_eq_diagonal hD, Matrix.mulVec_diagonal]
+  simp
+
+theorem inD_mulVec_nonneg_iff {n : ℕ} {D : Matrix (Fin n) (Fin n) ℝ}
+    (hD : InD D) (v : Fin n → ℝ) (i : Fin n) :
+    0 ≤ D.mulVec v i ↔ 0 ≤ v i := by
+  rw [inD_mulVec_apply hD]
+  exact mul_nonneg_iff_of_pos_left (hD.2 i)
+
+theorem inD_mulVec_pos_iff {n : ℕ} {D : Matrix (Fin n) (Fin n) ℝ}
+    (hD : InD D) (v : Fin n → ℝ) (i : Fin n) :
+    0 < D.mulVec v i ↔ 0 < v i := by
+  rw [inD_mulVec_apply hD]
+  exact mul_pos_iff_of_pos_left (hD.2 i)
+
+theorem factorized_mulVec {species intermediate reactions : ℕ}
+    (P : Matrix (Fin species) (Fin intermediate) ℝ)
+    (N : Matrix (Fin intermediate) (Fin reactions) ℝ)
+    (D : Matrix (Fin reactions) (Fin reactions) ℝ)
+    (v : Fin reactions → ℝ) :
+    (P * N * D).mulVec v = (P * N).mulVec (D.mulVec v) := by
+  rw [Matrix.mulVec_mulVec]
+
+
 end
 
 end InterplayPaperLean

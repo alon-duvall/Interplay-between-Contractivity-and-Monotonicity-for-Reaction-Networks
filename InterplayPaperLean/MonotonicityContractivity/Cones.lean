@@ -49,6 +49,21 @@ def StrictlyPositive {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (K : ClosedConvexCone V) (v : V) : Prop :=
   v ∈ intrinsicInterior ℝ (K : Set V)
 
+theorem PointedAlong.mono {V : Type*}
+    [AddCommGroup V] [Module ℝ V] [TopologicalSpace V]
+    {K : ClosedConvexCone V} {S T : Submodule ℝ V}
+    (hK : K.PointedAlong S) (hTS : T ≤ S) : K.PointedAlong T := by
+  ext x
+  constructor
+  · rintro ⟨hxK, hxT⟩
+    have hx : x ∈ (K : Set V) ∩ S := ⟨hxK, hTS hxT⟩
+    rw [hK] at hx
+    exact hx
+  · intro hx
+    have hx0 : x = 0 := by simpa using hx
+    subst x
+    exact ⟨K.zero_mem, T.zero_mem⟩
+
 end ClosedConvexCone
 
 end InterplayPaperLean

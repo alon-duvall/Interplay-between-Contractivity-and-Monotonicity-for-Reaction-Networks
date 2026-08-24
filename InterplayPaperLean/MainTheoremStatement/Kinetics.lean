@@ -14,7 +14,7 @@ def AllPresent {species reactions : ℕ}
   ∀ s, complex s r > 0 → x s > 0
 
 /-- A global `C¹` extension of a vector of reaction-rate functions. The paper
-assumes precisely that rates on the closed nonnegative orthant admit such an
+assumes precisely that rates on the closed nonnegative orthant have such an
 extension to an open neighborhood; using a global extension is an equivalent
 choice of representative after a standard extension step. -/
 structure Kinetics (species reactions : ℕ) where

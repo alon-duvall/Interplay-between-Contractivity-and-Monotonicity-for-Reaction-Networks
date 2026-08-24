@@ -1,0 +1,233 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\NN}{\mathcal N}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\relint}{\operatorname{relint}}
+\newcommand{\im}{\operatorname{im}}
+
+\title{Interplay between Contractivity and Monotonicity for Reaction Networks:\\
+A Formally Verified Correction}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We examine a proposed structural criterion for weak contractivity of reaction
+networks.  The criterion does not imply weak contractivity as originally
+stated.  We give a two-reaction counterexample satisfying every structural
+hypothesis but possessing a boundary stoichiometric compatibility class with
+a continuum of equilibria.  The matrix conditions, graph connectivity,
+admissibility of the kinetics, exact compatibility class, relative-interior
+claims, and failure of strict contraction have all been checked in Lean.  We
+also record a corrected monotonicity-to-contractivity theorem with the
+additional hypotheses used by its Lean proof.
+\end{abstract}
+
+\section{Definitions}
+
+For a reaction network with stoichiometric matrix
+$\Gamma\in\R^{n\times m}$, the stoichiometric compatibility class through a
+nonnegative state $x_0$ is
+\[
+  \mathcal C(x_0)=(x_0+\im\Gamma)\cap\R_{\geq0}^n.
+\]
+Its relative interior is taken in its affine hull, not in $\R^n$.  A class may
+therefore have nonempty relative interior while lying entirely in a proper
+face of the nonnegative orthant.
+
+For fixed admissible kinetics, a system is \emph{weakly contractive} on a set
+$C$ when there is a norm $\|\cdot\|$ such that any two trajectories remaining
+in $C$, with distinct initial states, satisfy
+\[
+ \|x(t_2)-y(t_2)\|<\|x(t_1)-y(t_1)\|
+ \qquad(t_1<t_2)
+\]
+whenever both trajectories exist at the two times.  A network is weakly
+contractive when this holds, for every admissible kinetics, on the relative
+interior of every stoichiometric compatibility class.
+
+Let $S$ be the class of real matrices with entries in $\{-1,0,1\}$ and at
+most two nonzero entries in each column, and let
+$S^t=\{M:M^t\in S\}$.  Put $\NN=S\cup S^t$.  Let $\PP$ consist of matrices
+with at most one nonzero entry in each row and no zero column, and let $\DD$
+consist of positive diagonal matrices.
+
+The reaction--interaction graph used below has one vertex for each reaction.
+There is a directed edge $i\to j$ if some species changed by reaction $i$ is
+a reactant of reaction $j$.  Only strong connectivity of this graph is needed
+for the counterexample.
+
+\section{The original structural implication is false}
+
+The original main claim asserted that a non-catalytic network with
+$\Gamma=PND$, where $P\in\PP$, $N\in\NN$, and $D\in\DD$, is weakly
+contractive whenever its reaction--interaction graph is strongly connected.
+
+\begin{theorem}[Formally verified counterexample]\label{thm:counterexample}
+The structural hypotheses above do not imply weak contractivity.
+\end{theorem}
+
+\begin{proof}
+Consider the irreversible network
+\begin{equation}\label{eq:network}
+ A+X\longrightarrow B,
+ \qquad
+ B+Y\longrightarrow A,
+\end{equation}
+with species ordered as $(A,B,X,Y)$.  Its stoichiometric matrix is
+\[
+ \Gamma=
+ \begin{bmatrix}
+ -1& 1\\
+  1&-1\\
+ -1& 0\\
+  0&-1
+ \end{bmatrix}.
+\]
+Take $P=I_4$, $N=\Gamma$, and $D=I_2$.  Every row of $N$ has at most two
+nonzero entries, all in $\{-1,0,1\}$, hence $N\in S^t\subseteq\NN$.
+Also $P\in\PP$, $D\in\DD$, and $\Gamma=PND$.  No species occurs on both
+sides of either reaction, so the network is non-catalytic.
+
+The reaction--interaction graph is strongly connected.  Reaction 1 changes
+$B$, a reactant of reaction 2, and reaction 2 changes $A$, a reactant of
+reaction 1.  Thus it has both directed edges $1\to2$ and $2\to1$.
+
+Choose mass-action kinetics
+\[
+ R_1(A,B,X,Y)=AX,
+ \qquad
+ R_2(A,B,X,Y)=BY.
+\]
+These kinetics are admissible: each rate vanishes when a reactant is absent;
+on the nonnegative orthant each partial derivative with respect to a reactant
+is nonnegative; derivatives with respect to nonreactants vanish; and the
+reactant derivatives are strictly positive when all reactants of that
+reaction are present.
+
+Set $x_0=(0,0,1,1)$.  We claim
+\begin{equation}\label{eq:class}
+ \mathcal C(x_0)
+ =\{(0,0,1-t,1-t):t\leq1\}.
+\end{equation}
+Indeed, a general point of $x_0+\im\Gamma$ has the form
+\[
+ (-c_1+c_2,\ c_1-c_2,\ 1-c_1,\ 1-c_2).
+\]
+Nonnegativity of its first two coordinates forces $c_1=c_2=t$, and
+nonnegativity of the last two coordinates is exactly $t\leq1$.  This proves
+\eqref{eq:class}.  Every point
+\((0,0,1-t,1-t)\) with \(t<1\) lies in the relative interior of this
+closed half-line.  This is the only direction needed below.
+
+Both reaction rates vanish at every point of this relative interior because
+$A=B=0$.  Hence every such point is an equilibrium.  In particular,
+\[
+ x_0=(0,0,1,1),
+ \qquad
+ x_{1/2}=(0,0,\tfrac12,\tfrac12)
+\]
+are distinct equilibria in the relative interior.  Their constant
+trajectories remain a fixed positive distance apart in every norm, contradicting
+the strict inequality in the definition of weak contractivity.  Therefore
+the network is not weakly contractive.
+\end{proof}
+
+\begin{remark}
+The obstruction is a \emph{boundary compatibility class}: the class is
+trapped in the face $A=B=0$.  Saying that contraction is required on the
+relative interior of a compatibility class does not remove this case, because
+relative interior is intrinsic to the class's affine hull.
+\end{remark}
+
+\section{A corrected monotonicity-to-contractivity result}
+
+The counterexample does not refute every connection between strong
+monotonicity and contraction.  It shows that the phase domain and strictness
+hypotheses must be stated explicitly.  The following finite-dimensional form
+is the positive result checked by the accompanying Lean development.
+
+\begin{theorem}[Strong order improvement implies strict contraction]
+Let $U\subseteq\R^n$ be open and convex, $V\subseteq\R^n$ a linear
+subspace, and $K\subseteq\R^n$ a closed convex cone.  Assume
+\[
+ V\subseteq\operatorname{span}K,
+ \qquad K\cap V=\{0\},
+\]
+and assume that $K$ has a nonzero relative-interior point $b$.  Let
+$(\phi_t)_{t\geq0}$ be an injective local flow.  Suppose, for every $t>0$,
+$\phi_t$ strictly improves the order induced by $K$ on $U$ and preserves
+affine $V$-slices.  Then there is a single norm such that, on every convex
+subset of an affine $V$-slice contained in $U$, every pair of distinct
+trajectories satisfies strict contraction between every two common times.
+\end{theorem}
+
+\begin{proof}
+Form the transverse section $P=(b+V)\cap K$.  Closedness and
+$K\cap V=\{0\}$ make $P$ compact, while the relative-interior and spanning
+conditions give $\operatorname{aff}P=b+V$.  Thus the difference body $P-P$
+is compact, convex, symmetric, and absorbing in $V$; its Minkowski functional
+defines a norm on $V$, which can be extended to $\R^n$.
+
+Fix $\tau>0$.  Strict order improvement and slice preservation imply local
+strict contraction in this difference-body norm.  For two points $x,y$ in
+one convex affine slice, cover the compact segment $[x,y]$ by finitely many
+such neighborhoods and choose ordered partition points
+$x=x_0,\ldots,x_m=y$.  The triangle inequality after applying $\phi_\tau$,
+strictness on each nontrivial subsegment, and additivity of the original
+lengths along a line give
+\[
+ \|\phi_\tau(y)-\phi_\tau(x)\|
+ <\sum_{i=1}^m\|x_i-x_{i-1}\|
+ =\|y-x\|.
+\]
+For times $t_1<t_2$, apply this fixed-time inequality to
+$\tau=t_2-t_1$ and the states at $t_1$.  The semigroup property identifies
+their images with the states at $t_2$, while injectivity ensures that two
+trajectories with distinct initial states have not merged at $t_1$.
+\end{proof}
+
+\section{Formal verification}
+
+The accompanying Lean project uses no \texttt{sorry}, \texttt{admit}, or
+new axioms.  The principal checked declarations are:
+\begingroup\raggedright
+\begin{itemize}
+ \item \nolinkurl{correctedCounterexampleClaim}, the complete existential
+ counterexample with all hypotheses bundled together;
+ \item \nolinkurl{correctedPaper_compatibilityClass_exact}, equation
+ \eqref{eq:class};
+ \item \nolinkurl{correctedPaper_halfLine_mem_relativeInterior} and
+ \nolinkurl{correctedPaper_halfLine_equilibrium}, the interior equilibrium
+ family;
+ \item \nolinkurl{correctedPaper_equilibriumFamily_injective}, showing that
+ this is genuinely a continuum of distinct states;
+ \item \nolinkurl{correctedPaper_class_trappedInBoundaryFace}, the boundary
+ face assertion;
+ \item \nolinkurl{correctedPaper_two_distinct_equilibria} and
+ \nolinkurl{boundaryNetwork_not_weaklyContractive}, the strict-contraction
+ contradiction;
+ \item \nolinkurl{not_mainTheoremClaim}, the negation of the original universal
+ claim; and
+ \item \nolinkurl{correctedPaper_strongOrderImprovement_contracts}, the
+ corrected positive theorem above.
+\end{itemize}
+\endgroup
+The build command is \texttt{lake build}.  The original long manuscript is
+preserved separately as the withdrawn draft; its claims that depend on the
+refuted implication are not part of this corrected paper.
+
+\end{document}
